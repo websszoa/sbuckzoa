@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 *.ait
+
+# 원본 이미지 (webp로 변환 전, 배포하지 않음)
+originals/

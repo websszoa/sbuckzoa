@@ -1,0 +1,5 @@
+# 모든 검색 로봇 수집 허용
+User-agent: *
+Allow: /
+
+Sitemap: https://sbuckzoa.pages.dev/sitemap.xml

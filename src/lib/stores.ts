@@ -1,3 +1,5 @@
+import { getOwnPhotos } from "@/lib/store-photos";
+
 // 스타벅스 매장 데이터 (websszoa/data-starbucks)
 const STORES_URL =
   "https://cdn.jsdelivr.net/gh/websszoa/data-starbucks@main/starbucks/stores.json";
@@ -46,9 +48,12 @@ type StoresResponse = {
   item: unknown[];
 };
 
-const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+const str = (v: unknown) =>
+  typeof v === "string" && v.trim() ? v.trim() : null;
 const strList = (v: unknown) =>
-  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "") : [];
+  Array.isArray(v)
+    ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "")
+    : [];
 
 function toStore(raw: unknown): Store | null {
   if (!raw || typeof raw !== "object") return null;
@@ -57,7 +62,9 @@ function toStore(raw: unknown): Store | null {
   if (typeof r.id !== "string" || typeof r.name !== "string") return null;
 
   const p =
-    r.parking && typeof r.parking === "object" ? (r.parking as Record<string, unknown>) : null;
+    r.parking && typeof r.parking === "object"
+      ? (r.parking as Record<string, unknown>)
+      : null;
 
   return {
     id: r.id,
@@ -87,8 +94,11 @@ function toStore(raw: unknown): Store | null {
           raw: str(p.raw),
         }
       : null,
-    // http 이미지는 https로 (앱 웹뷰 혼합 콘텐츠 차단 방지)
-    images: strList(r.images).map((url) => url.replace(/^http:\/\//, "https://")),
+    // 직접 찍은 사진(R2)이 있으면 그걸 먼저, 없으면 스타벅스 공식 사진
+    // (http 이미지는 https로: 앱 웹뷰 혼합 콘텐츠 차단 방지)
+    images:
+      getOwnPhotos(r.id) ??
+      strList(r.images).map((url) => url.replace(/^http:\/\//, "https://")),
   };
 }
 
@@ -99,7 +109,8 @@ export function fetchStores(): Promise<Store[]> {
   if (!storesPromise) {
     storesPromise = fetch(STORES_URL)
       .then((res) => {
-        if (!res.ok) throw new Error(`매장 정보를 불러오지 못했어요. (${res.status})`);
+        if (!res.ok)
+          throw new Error(`매장 정보를 불러오지 못했어요. (${res.status})`);
         return res.json() as Promise<StoresResponse>;
       })
       .then((data) =>
